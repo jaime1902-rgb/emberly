@@ -15,30 +15,31 @@ const TOTAL_STEPS = 6;
 const STEP_DATOS = 4;
 const STEP_CALENDLY = 5;
 
-type TipoOption = { value: string; tag: string };
-type DolorOption = { value: string; tag: string | null };
+type Option = { value: string; tag: string | null };
 
-const TIPO_OPTIONS: TipoOption[] = [
-  { value: "Medicina estética", tag: "TICKET ALTO" },
-  { value: "Capilar / injerto", tag: "TICKET MUY ALTO" },
-  { value: "Dental", tag: "IMPLANTES Y ORTODONCIA" },
-  { value: "Otra", tag: "CUÉNTANOS" },
+const TIPO_OPTIONS: Option[] = [
+  { value: "Estudio de interiorismo", tag: null },
+  { value: "Reformas y obra integral", tag: null },
+  { value: "Tienda de mobiliario o decoración", tag: null },
+  { value: "Diseñador/a independiente", tag: null },
+  { value: "Otro", tag: "CUÉNTANOS" },
 ];
 
-const DOLOR_OPTIONS: DolorOption[] = [
-  { value: "Leads que no contesto a tiempo", tag: null },
-  { value: "Citas que se cancelan sin avisar", tag: null },
-  { value: "Mi equipo pierde horas contestando", tag: null },
-  { value: "Todo lo anterior", tag: "CASO PRIORITARIO" },
+const DOLOR_OPTIONS: Option[] = [
+  { value: "Se me van horas haciendo presupuestos", tag: null },
+  { value: "Clientes que piden info y no vuelven", tag: null },
+  { value: "Coordinar proveedores, obra y plazos", tag: null },
+  { value: "Fotos, mensajes y cambios por todas partes", tag: null },
+  { value: "Todo lo anterior", tag: null },
 ];
 
-const VOLUMEN_OPTIONS = ["Menos de 20 / semana", "Entre 20 y 50 / semana", "Más de 50 / semana"];
+const VOLUMEN_OPTIONS = ["Menos de 10 / mes", "Entre 10 y 30 / mes", "Más de 30 / mes"];
 
-const GESTION_OPTIONS: DolorOption[] = [
-  { value: "Recepción / secretaria a mano", tag: null },
-  { value: "Lo contesto yo mismo", tag: null },
-  { value: "Ya usamos un chatbot o herramienta", tag: "MEJORABLE" },
-  { value: "Nadie en concreto", tag: "PRIORITARIO" },
+const GESTION_OPTIONS: Option[] = [
+  { value: "WhatsApp, email y mucha memoria", tag: null },
+  { value: "Excel o Google Sheets", tag: null },
+  { value: "Un CRM o programa de gestión", tag: null },
+  { value: "Sin un sistema claro", tag: null },
 ];
 
 const stepVariants = {
@@ -128,7 +129,7 @@ export function OrganiaFunnel() {
   const showFwd = step === 0 || step === STEP_DATOS;
 
   const whatsappHref = `https://wa.me/${ORGANIA_WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    `Hola, soy ${nombre || "un solicitante"} de ${clinica || "mi clínica"}. Acabo de solicitar una de las 3 plazas de organ-IA (ref. ${referencia}).`
+    `Hola, soy ${nombre || "un solicitante"} de ${clinica || "mi estudio"}. Acabo de contaros mi caso en el formulario de organ-IA (ref. ${referencia}).`
   )}`;
 
   // Prefill the name and tag the booking with the application reference so both can be matched later.
@@ -194,11 +195,13 @@ export function OrganiaFunnel() {
                     Plazas disponibles
                   </p>
                   <p className="mt-6 max-w-[40ch] text-sm text-text-muted">
-                    Este mes solo aceptamos 3 clínicas nuevas para implementar nuestro asistente de
-                    IA para WhatsApp. Cuéntanos cómo trabajáis hoy y lo vemos juntos en una llamada.
+                    Este mes abrimos 3 plazas para estudios de interiorismo que quieran crecer con
+                    nosotros. Cuéntanos qué te quita tiempo hoy —presupuestos, clientes,
+                    proveedores— y buscamos juntos la solución: tú pones el diseño, nosotros la
+                    tecnología.
                   </p>
                   <NavyButton className="mt-8" onClick={goNext}>
-                    Quiero mi plaza
+                    Cuéntanos tu caso
                   </NavyButton>
                 </div>
               )}
@@ -206,7 +209,7 @@ export function OrganiaFunnel() {
               {step === 1 && (
                 <div className="flex w-full flex-col items-center py-6">
                   <h2 className="max-w-[20ch] font-display text-[clamp(1.5rem,4vw,2.1rem)] font-semibold text-balance italic">
-                    ¿Qué tipo de clínica tienes?
+                    ¿A qué te dedicas?
                   </h2>
                   <div className="mt-9 flex w-full max-w-lg flex-col gap-3">
                     {TIPO_OPTIONS.map((opt) => (
@@ -216,7 +219,7 @@ export function OrganiaFunnel() {
                         onClick={() => selectTipo(opt.value)}
                       >
                         <span className="text-[0.95rem]">{opt.value}</span>
-                        <DataTag>{opt.tag}</DataTag>
+                        {opt.tag && <DataTag>{opt.tag}</DataTag>}
                       </ChoiceCard>
                     ))}
                   </div>
@@ -226,7 +229,7 @@ export function OrganiaFunnel() {
               {step === 2 && (
                 <div className="flex w-full flex-col items-center py-6">
                   <h2 className="max-w-[22ch] font-display text-[clamp(1.5rem,4vw,2.1rem)] font-semibold text-balance italic">
-                    ¿Cuál es tu mayor problema hoy?
+                    ¿Qué es lo que más te frena hoy?
                   </h2>
                   <div className="mt-9 flex w-full max-w-lg flex-col gap-3">
                     {DOLOR_OPTIONS.map((opt) => (
@@ -249,7 +252,7 @@ export function OrganiaFunnel() {
                         className="mt-8 w-full max-w-lg border-t border-border/60 pt-6"
                       >
                         <p className="text-xs font-medium text-text-muted">
-                          ¿Cuántos mensajes de pacientes recibís?
+                          ¿Cuántas consultas de clientes nuevos recibís?
                         </p>
                         <div className="mt-3 flex flex-wrap justify-center gap-2">
                           {VOLUMEN_OPTIONS.map((v) => (
@@ -276,7 +279,7 @@ export function OrganiaFunnel() {
               {step === 3 && (
                 <div className="flex w-full flex-col items-center py-6">
                   <h2 className="max-w-[22ch] font-display text-[clamp(1.5rem,4vw,2.1rem)] font-semibold text-balance italic">
-                    ¿Quién contesta hoy los WhatsApp de pacientes?
+                    ¿Cómo gestionáis hoy clientes y proyectos?
                   </h2>
                   <div className="mt-9 flex w-full max-w-lg flex-col gap-3">
                     {GESTION_OPTIONS.map((opt) => (
@@ -300,7 +303,7 @@ export function OrganiaFunnel() {
                   </h2>
                   <div className="mt-8 flex w-full max-w-md flex-col gap-5 text-left">
                     <DataField label="Nombre completo" value={nombre} onChange={setNombre} />
-                    <DataField label="Clínica" value={clinica} onChange={setClinica} />
+                    <DataField label="Estudio / negocio" value={clinica} onChange={setClinica} />
                     <div className="flex flex-col gap-1.5">
                       <label className="font-data text-[0.62rem] font-semibold tracking-[0.14em] text-text-dim uppercase">
                         Teléfono WhatsApp
@@ -319,9 +322,9 @@ export function OrganiaFunnel() {
                     <DataField label="Ciudad" value={ciudad} onChange={setCiudad} />
                   </div>
                   <p className="mt-5 max-w-md text-[0.68rem] leading-relaxed text-text-dim">
-                    En el siguiente paso eliges día y hora para una llamada sin compromiso: vemos tu
-                    caso, te contamos qué automatizaríamos y cuánto cuesta. Precio cerrado antes de
-                    empezar — sin sorpresas.
+                    En el siguiente paso eliges un momento para charlar con calma: nos cuentas tu
+                    proyecto y te proponemos cómo podríamos ayudarte. Sin compromiso y con total
+                    transparencia.
                   </p>
                   {error && (
                     <p role="alert" className="mt-4 text-xs text-red-700">
@@ -329,7 +332,7 @@ export function OrganiaFunnel() {
                     </p>
                   )}
                   <NavyButton className="mt-7 mb-16 w-full max-w-md justify-center" disabled={!datosValid || sending} onClick={submit}>
-                    {sending ? "Enviando…" : "Reservar mi llamada"}
+                    {sending ? "Enviando…" : "Elegir día para hablar"}
                   </NavyButton>
                 </div>
               )}
@@ -340,14 +343,14 @@ export function OrganiaFunnel() {
                     Solicitud recibida · {referencia}
                   </p>
                   <h2 className="mt-3 max-w-[24ch] font-display text-[clamp(1.4rem,3.6vw,2rem)] font-semibold text-balance italic">
-                    Último paso{nombre ? `, ${nombre.split(" ")[0]}` : ""}: elige hora para tu llamada
+                    Último paso{nombre ? `, ${nombre.split(" ")[0]}` : ""}: elige cuándo hablamos
                   </h2>
                   <p className="mt-3 max-w-[48ch] text-sm text-text-muted">
-                    Sin la llamada no podemos reservarte la plaza. Elige el hueco que mejor te venga.
+                    Una conversación tranquila para entender cómo trabaja tu estudio y ver juntos cómo podemos ayudarte.
                   </p>
                   <iframe
                     src={calendlySrc}
-                    title="Reservar llamada con organ-IA"
+                    title="Elegir cuándo hablamos con organ-IA"
                     className="mt-6 h-[700px] w-full rounded-sm border border-foreground/10 bg-white"
                   />
                   <p className="mt-5 text-xs text-text-dim">

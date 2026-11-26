@@ -18,7 +18,7 @@ The earlier broad "decided-on-AI, comparing vendors" audience still describes or
 
 ## Product Purpose
 
-organ-IA is an AI automation studio. The site's only job is lead capture. Current campaign: **las 3 plazas del mes** — organ-IA only takes on 3 new clinics per month to implement (paid) its WhatsApp booking/response assistant. The funnel collects business info, pain points and how they handle patient messages today, then sends the lead straight to book a call on Calendly (https://calendly.com/organ-ia/organ-ia), where the sale happens.
+organ-IA is an AI automation studio. The site's only job is lead capture. Current campaign: **las 3 plazas del mes** — organ-IA only takes on 3 new businesses per month (focused on interior design: estudios de interiorismo, reformas, tiendas de mobiliario/decoración, freelance designers — no longer clinics) to implement (paid) its WhatsApp booking/response assistant. The funnel collects business info, pain points and how they handle patient messages today, then sends the lead straight to book a call on Calendly (https://calendly.com/organ-ia/organ-ia), where the sale happens.
 
 > Changed 2026-11-26 at the user's direction: the earlier free 30-day pilot / case-study trade is gone. Do not reintroduce "gratis" / "sin coste" language for the implementation. The call itself is free and no-commitment.
 
@@ -64,3 +64,7 @@ None yet. No real customers, testimonials, case studies, or metrics exist. Nothi
 - Radical transparency is the trust mechanic: the offer explains what it is, why it's free, why only 3, and locks pricing upfront — nothing hidden for later.
 - Never present fabricated cases, clients, or metrics as real.
 - Minimize friction: qualify in a handful of quick steps, not a long interrogation.
+
+## Voice (2026-11-26, user direction)
+
+Not a sales pitch: community tone, organ-IA as the vehicle for the business's own solution ("tú conoces tu negocio, nosotros ponemos la tecnología"). Audience is interior design businesses; pains are presupuestos, clientes que no vuelven, coordinar proveedores/obra/plazos, fotos y cambios dispersos. Talk about "estudio", "proyecto", "clientes" — never "clínicas"/"pacientes". Avoid price/ticket language in the funnel.

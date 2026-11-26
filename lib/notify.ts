@@ -22,7 +22,7 @@ export async function notifyNuevaSolicitud(s: Solicitud) {
   const rows: [string, string][] = [
     ["Referencia", s.referencia],
     ["Nombre", s.nombre],
-    ["Clínica", s.clinica],
+    ["Negocio", s.clinica],
     ["Teléfono", s.telefono],
     ["Ciudad", s.ciudad],
     ["Tipo", s.tipo],

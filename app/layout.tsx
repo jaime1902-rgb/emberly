@@ -22,9 +22,9 @@ const exo2 = Exo_2({
 });
 
 export const metadata: Metadata = {
-  title: "organ-IA — La oferta de las 3 plazas",
+  title: "organ-IA — 3 plazas este mes",
   description:
-    "organ-IA solo acepta 3 nuevas clínicas este mes para implementar su asistente de IA para WhatsApp. Cuéntanos tu caso y reserva tu llamada.",
+    "Este mes abrimos 3 plazas para estudios de interiorismo que quieran crecer con nosotros. Cuéntanos qué te quita tiempo y buscamos juntos la solución.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
