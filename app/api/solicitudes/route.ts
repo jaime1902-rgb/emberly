@@ -29,6 +29,7 @@ export async function POST(request: Request) {
       tipo: clean(body.tipo, 80),
       dolor: clean(body.dolor, 200),
       volumen: clean(body.volumen, 80),
+      gestion: clean(body.gestion, 120),
       nombre,
       clinica: clean(body.clinica, 160),
       telefono,
@@ -36,8 +37,8 @@ export async function POST(request: Request) {
     };
     const sql = await getSql();
     const inserted = await sql`
-      INSERT INTO solicitudes (referencia, tipo, dolor, volumen, nombre, clinica, telefono, ciudad)
-      VALUES (${s.referencia}, ${s.tipo}, ${s.dolor}, ${s.volumen}, ${s.nombre}, ${s.clinica}, ${s.telefono}, ${s.ciudad})
+      INSERT INTO solicitudes (referencia, tipo, dolor, volumen, gestion, nombre, clinica, telefono, ciudad)
+      VALUES (${s.referencia}, ${s.tipo}, ${s.dolor}, ${s.volumen}, ${s.gestion}, ${s.nombre}, ${s.clinica}, ${s.telefono}, ${s.ciudad})
       ON CONFLICT (referencia) DO NOTHING
       RETURNING id
     `;

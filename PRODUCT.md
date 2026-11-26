@@ -18,31 +18,31 @@ The earlier broad "decided-on-AI, comparing vendors" audience still describes or
 
 ## Product Purpose
 
-organ-IA is an AI automation studio. The site's only job is lead capture. Current build is a single, specific campaign: **la oferta de las 3 plazas** — organ-IA is selecting 3 clinics for a free 30-day pilot of its WhatsApp booking assistant, in exchange for real, documented results (case studies). The funnel sells this specific offer and qualifies applicants for it; it is not general informational content.
+organ-IA is an AI automation studio. The site's only job is lead capture. Current campaign: **las 3 plazas del mes** — organ-IA only takes on 3 new clinics per month to implement (paid) its WhatsApp booking/response assistant. The funnel collects business info, pain points and how they handle patient messages today, then sends the lead straight to book a call on Calendly (https://calendly.com/organ-ia/organ-ia), where the sale happens.
+
+> Changed 2026-11-26 at the user's direction: the earlier free 30-day pilot / case-study trade is gone. Do not reintroduce "gratis" / "sin coste" language for the implementation. The call itself is free and no-commitment.
 
 ## Positioning
 
-Launch-phase positioning: organ-IA just launched and has the technology but no local case studies yet. The 3-clinic pilot is an explicit, honest trade — free implementation for the clinic, a real documented case study for organ-IA. Longer-term positioning (once past launch): deep technical specialization in AI/automation, custom-built agents and complex integrations rather than templated setups.
+organ-IA builds the automation for the clinic (done-for-you, paid). Scarcity comes from capacity: each implementation needs personal attention, so only 3 new clinics a month. Longer-term: deep technical specialization in AI/automation, custom-built agents and complex integrations rather than templated setups.
 
 ## Operating Context
 
-Visitor is a clinic owner/manager evaluating whether to apply for one of the 3 free pilot spots. Current funnel (5 screens, one question per screen, inside a single card — see DESIGN.md): hero (terminal-style scarcity counter) → clinic type → pain point (with a fade-in follow-up on message volume) → contact details (nombre, clínica, teléfono WhatsApp, ciudad — no email field) → confirmation with a WhatsApp deep link. "Solicitar mi plaza" is a reviewed application, not an instant booking — organ-IA confirms fit within 24h. The standalone "offer explainer" screen (qué es / qué recibe / por qué gratis / por qué solo 3 / el candado) that an earlier build had was dropped from the flow at the user's explicit direction; that trust content now lives only in the hero subhead and the legal line under the contact form.
+Visitor is a clinic owner/manager. Funnel (6 screens, one question per screen, inside a single card — see DESIGN.md): hero (terminal-style "3 plazas" counter) → clinic type → pain point (+ message-volume follow-up) → who answers WhatsApp today → contact details (nombre, clínica, teléfono WhatsApp, ciudad) → saved to DB, then inline Calendly to book the call (name prefilled, application reference passed as `utm_content`), with a WhatsApp fallback link.
 
 ## The 3-Spots Offer — durable facts (do not alter without the user)
 
-- **What:** organ-IA implements its automation assistant free for 3 clinics for 30 days. Works from day 1. Clinic pays nothing during the pilot.
-- **What the clinic gets:** an assistant that answers and books patients via WhatsApp instantly, 24/7. Implementation, period metrics, and direct support included throughout the pilot.
-- **Why it's free:** organ-IA just launched — has the tech, lacks real local case studies. The trade: clinic gets the service free, organ-IA gets a real, measurable, documented case study (appointments booked, leads answered, no-shows reduced).
-- **Why only 3:** each implementation needs personalized attention; quality/results require limiting scope, not scaling to many at once.
-- **Selection criteria:** aesthetic/hair/dental clinics, high ticket, already capturing patients via WhatsApp, feeling leads slip or staff overloaded answering messages. Not "biggest clinic" — "clearest pain + willingness to try."
-- **After the 30 days:** organ-IA presents results (messages answered, appointments booked, recovered leads). Clinic then decides whether to continue on the paid monthly plan — no pressure, no fine print.
-- **The trust lock ("el candado"):** the monthly price is agreed on day 1, before the pilot starts. No end-of-pilot negotiation or surprise pricing — the pilot is the proof, the pricing decision is made upfront.
+- **What:** organ-IA implements its WhatsApp assistant for the clinic (paid service). Only 3 new clinics accepted per month.
+- **Why only 3:** each implementation needs personalized attention; quality requires limiting scope.
+- **Next step:** a free, no-commitment call to review the case, what would be automated and the price.
+- **The trust lock:** price is closed before starting — no surprises.
+- **Target:** aesthetic/hair/dental clinics, high ticket, capturing patients via WhatsApp, leads slipping or staff overloaded.
 
 ## Capabilities and Constraints
 
-- Current build is a client-side-only funnel (no backend/CRM wired up yet). Captured leads/applications are not persisted or sent anywhere — this is a known, temporary gap before a production backend/CRM integration.
-- The confirmation screen's WhatsApp button links to a placeholder number (`ORGANIA_WHATSAPP_NUMBER` in `components/organia/funnel.tsx`) — **must be replaced with organ-IA's real WhatsApp Business number before launch.**
-- No real client case studies exist yet — that is the explicit reason the 3-spots offer exists. Do not present any example/illustrative content as if it were a completed real case study from this campaign.
+- Applications are saved to Neon Postgres (`/api/solicitudes`), emailed via Resend, and viewable/exportable at `/admin`.
+- The Calendly step's WhatsApp fallback link uses organ-IA's real number (`ORGANIA_WHATSAPP_NUMBER` in `components/organia/funnel.tsx`).
+- No real client case studies exist yet. Do not present any example/illustrative content as if it were a completed real case study from this campaign.
 - Cookie consent / RGPD banner is deliberately deferred to the production build; not present in the current demo.
 - Spanish-only for now (no i18n).
 
@@ -55,11 +55,11 @@ Visitor is a clinic owner/manager evaluating whether to apply for one of the 3 f
 
 ## Evidence on Hand
 
-None yet — this is the stated reason the 3-spots offer exists. No real customers, testimonials, case studies, or metrics exist. Nothing in the funnel may claim a completed real result; the offer language itself is the only "proof" on hand (a genuine, specific commitment, not a fabricated stat).
+None yet. No real customers, testimonials, case studies, or metrics exist. Nothing in the funnel may claim a completed real result; the offer language itself is the only "proof" on hand (a genuine, specific commitment, not a fabricated stat).
 
 ## Product Principles
 
-- One goal per screen: move the applicant toward requesting a spot, never toward passive reading.
+- One goal per screen: move the applicant toward booking the call, never toward passive reading.
 - Scarcity is real, not decorative: 3 spots, stated plainly, never inflated or fake-urgency'd.
 - Radical transparency is the trust mechanic: the offer explains what it is, why it's free, why only 3, and locks pricing upfront — nothing hidden for later.
 - Never present fabricated cases, clients, or metrics as real.

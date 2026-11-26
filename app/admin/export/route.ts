@@ -12,7 +12,7 @@ export async function GET() {
   if (!(await isAdmin())) return new Response("No autorizado", { status: 401 });
   const sql = await getSql();
   const rows = await sql`SELECT * FROM solicitudes ORDER BY created_at DESC`;
-  const cols = ["created_at", "referencia", "nombre", "clinica", "telefono", "ciudad", "tipo", "dolor", "volumen"];
+  const cols = ["created_at", "referencia", "nombre", "clinica", "telefono", "ciudad", "tipo", "dolor", "volumen", "gestion"];
   const csv = [cols.join(","), ...rows.map((r) => cols.map((c) => cell(r[c])).join(","))].join("\n");
   return new Response("﻿" + csv, {
     headers: {

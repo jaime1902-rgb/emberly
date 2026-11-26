@@ -3,6 +3,7 @@ type Solicitud = {
   tipo: string;
   dolor: string;
   volumen: string;
+  gestion: string;
   nombre: string;
   clinica: string;
   telefono: string;
@@ -27,8 +28,9 @@ export async function notifyNuevaSolicitud(s: Solicitud) {
     ["Tipo", s.tipo],
     ["Problema principal", s.dolor],
     ["Volumen", s.volumen],
+    ["Gestión actual", s.gestion],
   ];
-  const html = `<h2>Nueva solicitud de plaza</h2><table cellpadding="6">${rows
+  const html = `<h2>Nueva solicitud de plaza</h2><p>El lead pasa ahora a reservar llamada en Calendly.</p><table cellpadding="6">${rows
     .map(([k, v]) => `<tr><td><b>${k}</b></td><td>${esc(v || "—")}</td></tr>`)
     .join("")}</table>`;
 

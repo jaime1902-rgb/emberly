@@ -18,7 +18,9 @@ export async function getSql() {
       ciudad TEXT,
       created_at TIMESTAMPTZ NOT NULL DEFAULT now()
     )
-  `.then(() => undefined);
+  `
+    .then(() => sql`ALTER TABLE solicitudes ADD COLUMN IF NOT EXISTS gestion TEXT`)
+    .then(() => undefined);
   await ready;
   return sql;
 }

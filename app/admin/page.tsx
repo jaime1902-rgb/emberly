@@ -35,6 +35,7 @@ type Row = {
   tipo: string;
   dolor: string;
   volumen: string;
+  gestion: string | null;
   nombre: string;
   clinica: string;
   telefono: string;
@@ -98,7 +99,7 @@ export default async function AdminPage({
           <table className="w-full min-w-[900px] border-collapse text-left text-sm">
             <thead>
               <tr className="border-b-2 border-foreground/20 text-xs uppercase tracking-wider text-text-dim">
-                {["Fecha", "Ref.", "Nombre", "Clínica", "Teléfono", "Ciudad", "Tipo", "Problema", "Volumen"].map(
+                {["Fecha", "Ref.", "Nombre", "Clínica", "Teléfono", "Ciudad", "Tipo", "Problema", "Volumen", "Gestión actual"].map(
                   (h) => (
                     <th key={h} className="px-2 py-2 font-semibold">
                       {h}
@@ -123,6 +124,7 @@ export default async function AdminPage({
                   <td className="px-2 py-2">{r.tipo}</td>
                   <td className="px-2 py-2">{r.dolor}</td>
                   <td className="px-2 py-2">{r.volumen}</td>
+                  <td className="px-2 py-2">{r.gestion}</td>
                 </tr>
               ))}
             </tbody>

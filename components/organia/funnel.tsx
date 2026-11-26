@@ -2,14 +2,18 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { OrganiaMark } from "./mark";
 
-/** TODO: swap for organ-IA's real WhatsApp Business number before launch. */
-const ORGANIA_WHATSAPP_NUMBER = "34600000000";
+/** organ-IA WhatsApp number (international format, no +). */
+const ORGANIA_WHATSAPP_NUMBER = "34676451731";
 
-const TOTAL_STEPS = 5;
+const CALENDLY_URL = "https://calendly.com/organ-ia/organ-ia";
+
+const TOTAL_STEPS = 6;
+const STEP_DATOS = 4;
+const STEP_CALENDLY = 5;
 
 type TipoOption = { value: string; tag: string };
 type DolorOption = { value: string; tag: string | null };
@@ -30,6 +34,13 @@ const DOLOR_OPTIONS: DolorOption[] = [
 
 const VOLUMEN_OPTIONS = ["Menos de 20 / semana", "Entre 20 y 50 / semana", "Más de 50 / semana"];
 
+const GESTION_OPTIONS: DolorOption[] = [
+  { value: "Recepción / secretaria a mano", tag: null },
+  { value: "Lo contesto yo mismo", tag: null },
+  { value: "Ya usamos un chatbot o herramienta", tag: "MEJORABLE" },
+  { value: "Nadie en concreto", tag: "PRIORITARIO" },
+];
+
 const stepVariants = {
   enter: { x: 20, opacity: 0 },
   center: { x: 0, opacity: 1 },
@@ -41,6 +52,7 @@ export function OrganiaFunnel() {
   const [tipo, setTipo] = useState<string | null>(null);
   const [dolor, setDolor] = useState<string | null>(null);
   const [volumen, setVolumen] = useState<string | null>(null);
+  const [gestion, setGestion] = useState<string | null>(null);
   const [nombre, setNombre] = useState("");
   const [clinica, setClinica] = useState("");
   const [telefono, setTelefono] = useState("");
@@ -62,7 +74,7 @@ export function OrganiaFunnel() {
       const res = await fetch("/api/solicitudes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ referencia, tipo, dolor, volumen, nombre, clinica, telefono, ciudad }),
+        body: JSON.stringify({ referencia, tipo, dolor, volumen, gestion, nombre, clinica, telefono, ciudad }),
       });
       if (!res.ok) throw new Error();
       goNext();
@@ -92,12 +104,17 @@ export function OrganiaFunnel() {
     setTimeout(goNext, 260);
   }
 
+  function selectGestion(value: string) {
+    setGestion(value);
+    setTimeout(goNext, 260);
+  }
+
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
       const isInput = (document.activeElement as HTMLElement)?.tagName === "INPUT";
       if (e.key === "Enter") {
         if (step === 0) goNext();
-        else if (step === 3 && datosValid) submit();
+        else if (step === STEP_DATOS && datosValid) submit();
       }
       if (e.key === "Backspace" && !isInput) goBack();
     }
@@ -107,12 +124,20 @@ export function OrganiaFunnel() {
   }, [step, datosValid, sending]);
 
   const progress = (step / (TOTAL_STEPS - 1)) * 100;
-  const showBotnav = step !== 4;
-  const showFwd = step === 0 || step === 3;
+  const showBotnav = step !== STEP_CALENDLY;
+  const showFwd = step === 0 || step === STEP_DATOS;
 
   const whatsappHref = `https://wa.me/${ORGANIA_WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    `Hola, soy ${nombre || "un solicitante"} de ${clinica || "mi clínica"}. Acabo de solicitar una de las 3 plazas del piloto de organ-IA.`
+    `Hola, soy ${nombre || "un solicitante"} de ${clinica || "mi clínica"}. Acabo de solicitar una de las 3 plazas de organ-IA (ref. ${referencia}).`
   )}`;
+
+  // Prefill the name and tag the booking with the application reference so both can be matched later.
+  const calendlySrc = `${CALENDLY_URL}?${new URLSearchParams({
+    hide_gdpr_banner: "1",
+    ...(nombre.trim() ? { name: nombre.trim() } : {}),
+    utm_source: "formulario",
+    utm_content: referencia,
+  }).toString()}`;
 
   return (
     <div className="bg-tech-grid relative flex min-h-svh flex-col items-center justify-center bg-background px-4 py-8 sm:px-8">
@@ -138,7 +163,7 @@ export function OrganiaFunnel() {
           </div>
         </div>
 
-        <div className="relative min-h-[420px] px-6 pb-24 sm:px-9">
+        <div className={cn("relative min-h-[420px] px-6 sm:px-9", showBotnav ? "pb-24" : "pb-8")}>
           <AnimatePresence mode="wait">
             <motion.div
               key={step}
@@ -168,9 +193,9 @@ export function OrganiaFunnel() {
                   <p className="mt-3 font-data text-xs font-semibold tracking-[0.22em] text-foreground/70 uppercase">
                     Plazas disponibles
                   </p>
-                  <p className="mt-6 max-w-[38ch] text-sm text-text-muted">
-                    Implementación gratuita de nuestro asistente de IA para WhatsApp, 30 días, sin
-                    coste. A cambio, documentamos tu caso como referencia.
+                  <p className="mt-6 max-w-[40ch] text-sm text-text-muted">
+                    Este mes solo aceptamos 3 clínicas nuevas para implementar nuestro asistente de
+                    IA para WhatsApp. Cuéntanos cómo trabajáis hoy y lo vemos juntos en una llamada.
                   </p>
                   <NavyButton className="mt-8" onClick={goNext}>
                     Quiero mi plaza
@@ -250,6 +275,26 @@ export function OrganiaFunnel() {
 
               {step === 3 && (
                 <div className="flex w-full flex-col items-center py-6">
+                  <h2 className="max-w-[22ch] font-display text-[clamp(1.5rem,4vw,2.1rem)] font-semibold text-balance italic">
+                    ¿Quién contesta hoy los WhatsApp de pacientes?
+                  </h2>
+                  <div className="mt-9 flex w-full max-w-lg flex-col gap-3">
+                    {GESTION_OPTIONS.map((opt) => (
+                      <ChoiceCard
+                        key={opt.value}
+                        selected={gestion === opt.value}
+                        onClick={() => selectGestion(opt.value)}
+                      >
+                        <span className="text-[0.95rem]">{opt.value}</span>
+                        {opt.tag && <DataTag>{opt.tag}</DataTag>}
+                      </ChoiceCard>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {step === STEP_DATOS && (
+                <div className="flex w-full flex-col items-center py-6">
                   <h2 className="max-w-[22ch] font-display text-[clamp(1.3rem,3.4vw,1.9rem)] font-semibold text-balance italic">
                     Últimos datos para tu solicitud
                   </h2>
@@ -274,9 +319,9 @@ export function OrganiaFunnel() {
                     <DataField label="Ciudad" value={ciudad} onChange={setCiudad} />
                   </div>
                   <p className="mt-5 max-w-md text-[0.68rem] leading-relaxed text-text-dim">
-                    Revisamos cada solicitud a mano. Si tu clínica encaja con el perfil, te
-                    confirmamos tu plaza en menos de 24h. Si decides continuar tras el piloto, el
-                    precio de la mensualidad queda acordado desde el día 1 — sin sorpresas.
+                    En el siguiente paso eliges día y hora para una llamada sin compromiso: vemos tu
+                    caso, te contamos qué automatizaríamos y cuánto cuesta. Precio cerrado antes de
+                    empezar — sin sorpresas.
                   </p>
                   {error && (
                     <p role="alert" className="mt-4 text-xs text-red-700">
@@ -284,42 +329,38 @@ export function OrganiaFunnel() {
                     </p>
                   )}
                   <NavyButton className="mt-7 mb-16 w-full max-w-md justify-center" disabled={!datosValid || sending} onClick={submit}>
-                    {sending ? "Enviando…" : "Solicitar mi plaza"}
+                    {sending ? "Enviando…" : "Reservar mi llamada"}
                   </NavyButton>
                 </div>
               )}
 
-              {step === 4 && (
-                <div className="flex flex-col items-center py-10">
-                  <Seal />
-                  <h2 className="mt-7 max-w-[22ch] font-display text-[clamp(1.4rem,3.6vw,2rem)] font-semibold text-balance italic">
-                    Solicitud recibida{nombre ? `, ${nombre.split(" ")[0]}` : ""}.
+              {step === STEP_CALENDLY && (
+                <div className="flex w-full flex-col items-center py-4">
+                  <p className="font-data text-[0.68rem] font-semibold tracking-[0.14em] text-electric uppercase">
+                    Solicitud recibida · {referencia}
+                  </p>
+                  <h2 className="mt-3 max-w-[24ch] font-display text-[clamp(1.4rem,3.6vw,2rem)] font-semibold text-balance italic">
+                    Último paso{nombre ? `, ${nombre.split(" ")[0]}` : ""}: elige hora para tu llamada
                   </h2>
-                  <p className="mt-3 font-data text-[0.68rem] font-semibold tracking-[0.14em] text-text-dim uppercase">
-                    Referencia {referencia}
+                  <p className="mt-3 max-w-[48ch] text-sm text-text-muted">
+                    Sin la llamada no podemos reservarte la plaza. Elige el hueco que mejor te venga.
                   </p>
-                  <p className="mt-4 max-w-[48ch] text-sm text-text-muted">
-                    Revisamos tu clínica y te contactamos en menos de 24h si hay plaza disponible.
+                  <iframe
+                    src={calendlySrc}
+                    title="Reservar llamada con organ-IA"
+                    className="mt-6 h-[700px] w-full rounded-sm border border-foreground/10 bg-white"
+                  />
+                  <p className="mt-5 text-xs text-text-dim">
+                    ¿No encuentras hueco?{" "}
+                    <a
+                      href={whatsappHref}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="font-semibold text-[#128C7E] underline-offset-4 hover:underline"
+                    >
+                      Escríbenos por WhatsApp
+                    </a>
                   </p>
-                  <a
-                    href={whatsappHref}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mt-7 inline-flex items-center gap-2 rounded-sm bg-[#25D366] px-7 py-3 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-                  >
-                    Escríbenos por WhatsApp
-                  </a>
-                  <button
-                    onClick={() => {
-                      setStep(0);
-                      setTipo(null);
-                      setDolor(null);
-                      setVolumen(null);
-                    }}
-                    className="mt-4 text-xs text-text-dim underline-offset-4 hover:text-navy hover:underline"
-                  >
-                    Volver al inicio
-                  </button>
                 </div>
               )}
             </motion.div>
@@ -338,7 +379,7 @@ export function OrganiaFunnel() {
             </button>
             <button
               onClick={() => {
-                if (step === 3) {
+                if (step === STEP_DATOS) {
                   if (datosValid) submit();
                 } else {
                   goNext();
@@ -457,39 +498,5 @@ function NavyButton({
       {children}
       <ArrowRight className="size-4 transition-transform duration-300 ease-out group-hover:translate-x-1" />
     </button>
-  );
-}
-
-function Seal() {
-  return (
-    <div
-      className="relative size-20"
-      style={{ animation: "seal-press 0.8s cubic-bezier(.2,.8,.2,1) both" }}
-    >
-      <div
-        className="absolute inset-0 rounded-full"
-        style={{
-          background: "conic-gradient(from 0deg, #1a1a3e, #4f46e5, #c9a84c, #1a1a3e)",
-          animation: "holo-spin 8s linear infinite",
-        }}
-      />
-      <div
-        className="absolute inset-[3px] flex flex-col items-center justify-center gap-0.5 rounded-full text-primary-foreground shadow-[0_10px_24px_-8px_rgba(26,26,62,0.5)]"
-        style={{ background: "var(--navy)" }}
-      >
-        <svg viewBox="0 0 80 80" aria-hidden className="absolute inset-0">
-          <defs>
-            <path id="seal-rim" d="M 40,40 m -32,0 a 32,32 0 1,1 64,0 a 32,32 0 1,1 -64,0" fill="none" />
-          </defs>
-          <text fill="var(--gold)" fontSize="4.6" letterSpacing="1.4" className="font-sans">
-            <textPath href="#seal-rim" startOffset="1%">
-              SELECCIÓN &#8226; ORGAN-IA &#8226; 2025 &#8226;
-            </textPath>
-          </text>
-        </svg>
-        <span className="relative font-display text-2xl leading-none font-bold">3</span>
-        <span className="relative text-[0.42rem] tracking-[0.14em] uppercase">plazas</span>
-      </div>
-    </div>
   );
 }

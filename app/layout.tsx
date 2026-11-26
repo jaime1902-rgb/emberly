@@ -24,7 +24,7 @@ const exo2 = Exo_2({
 export const metadata: Metadata = {
   title: "organ-IA — La oferta de las 3 plazas",
   description:
-    "organ-IA implementa gratis su asistente de IA para WhatsApp en 3 clínicas durante 30 días.",
+    "organ-IA solo acepta 3 nuevas clínicas este mes para implementar su asistente de IA para WhatsApp. Cuéntanos tu caso y reserva tu llamada.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -33,7 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="es"
       className={`${bodoni.variable} ${archivo.variable} ${exo2.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-background text-foreground overflow-hidden">
+      <body className="min-h-full flex flex-col bg-background text-foreground overflow-x-hidden">
         {/*
           THESIS: an access-restricted invitation with an AI nerve — editorial trust plus a live system pulse.
           OWN-WORLD: bone paper, near-black ink, night-navy for authority (buttons, mark, active borders),
