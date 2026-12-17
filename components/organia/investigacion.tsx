@@ -10,7 +10,7 @@ import { SECTIONS, type Question } from "@/lib/investigacion-preguntas";
 /**
  * Investigación de mercado de organ-IA (/investigacion?t=<token>).
  * Mismo mundo visual que el funnel: tarjeta-invitación, Bodoni italic, navy + índigo.
- * Una pregunta por pantalla; las ideas (demos) se presentan antes de sus preguntas.
+ * Una pregunta por pantalla; cada idea (demo) se explica encima de su pregunta de valoración.
  * Al enviar → /api/investigacion → webhook de n8n → Supabase (research_responses).
  */
 
@@ -21,8 +21,7 @@ type Answers = Record<string, Record<string, string | string[]>>;
 type Screen =
   | { kind: "intro" }
   | { kind: "datos"; s: number }
-  | { kind: "idea"; s: number; n: number }
-  | { kind: "q"; s: number; q: Question }
+  | { kind: "q"; s: number; q: Question; idea?: number }
   | { kind: "done" };
 
 const stepVariants = {
@@ -35,10 +34,9 @@ function buildScreens(): Screen[] {
   const out: Screen[] = [{ kind: "intro" }];
   SECTIONS.forEach((sec, s) => {
     if (s === 0) out.push({ kind: "datos", s });
-    if (sec.intro) out.push({ kind: "idea", s, n: s - 1 });
     sec.questions
       .filter((q) => !(s === 0 && (q.label === IG_LABEL || q.label === NAME_LABEL)))
-      .forEach((q) => out.push({ kind: "q", s, q }));
+      .forEach((q, i) => out.push({ kind: "q", s, q, idea: sec.intro && i === 0 ? s - 1 : undefined }));
   });
   out.push({ kind: "done" });
   return out;
@@ -163,7 +161,7 @@ export function OrganiaInvestigacion() {
               {screen.kind === "intro" && (
                 <div className="flex flex-col items-center py-8">
                   <p className="font-data text-xs font-semibold tracking-[0.22em] text-foreground/70 uppercase">
-                    Investigación · 8 minutos
+                    Investigación · 3 minutos
                   </p>
                   <h1 className="mt-5 max-w-[18ch] font-display text-[clamp(2rem,6vw,3.1rem)] leading-[1.05] font-semibold text-balance text-navy italic">
                     Ayúdanos a construir algo que de verdad te sirva
@@ -175,7 +173,7 @@ export function OrganiaInvestigacion() {
                   </p>
                   <div className="mt-6 flex flex-wrap justify-center gap-2">
                     <DataTag>No es una venta</DataTag>
-                    <DataTag>7 pasos</DataTag>
+                    <DataTag>{`${screens.filter((x) => x.kind === "q").length + 1} preguntas rápidas`}</DataTag>
                     <DataTag>Solo para la investigación</DataTag>
                   </div>
                   <NavyButton className="mt-9" onClick={goNext}>
@@ -197,17 +195,15 @@ export function OrganiaInvestigacion() {
                 </div>
               )}
 
-              {screen.kind === "idea" && (
-                <div className="flex w-full flex-col items-center py-6">
-                  <DataTag>{`Idea ${screen.n} de 4`}</DataTag>
-                  <h2 className="mt-4 max-w-[22ch] font-display text-[clamp(1.6rem,4.4vw,2.3rem)] leading-tight font-semibold text-balance text-navy italic">
+              {screen.kind === "q" && screen.idea != null && (
+                <div className="flex w-full flex-col items-center pt-6">
+                  <DataTag>{`Idea ${screen.idea} de 4`}</DataTag>
+                  <h2 className="mt-4 max-w-[24ch] font-display text-[clamp(1.4rem,3.8vw,2rem)] leading-tight font-semibold text-balance text-navy italic">
                     {SECTIONS[screen.s].title.replace(/^Idea \d · /, "")}
                   </h2>
-                  <div className="mt-7 w-full max-w-lg border-l-[3px] border-l-electric bg-electric-dim px-6 py-5 text-left">
-                    <p className="text-[0.95rem] leading-relaxed text-foreground/85">{SECTIONS[screen.s].intro}</p>
+                  <div className="mt-5 w-full max-w-lg border-l-[3px] border-l-electric bg-electric-dim px-5 py-4 text-left">
+                    <p className="text-[0.92rem] leading-relaxed text-foreground/85">{SECTIONS[screen.s].intro}</p>
                   </div>
-                  <p className="mt-5 text-xs text-text-dim">Ahora dos o tres preguntas rápidas sobre esta idea.</p>
-                  <NavyButton className="mt-7 mb-10" onClick={goNext}>Ver preguntas</NavyButton>
                 </div>
               )}
 
