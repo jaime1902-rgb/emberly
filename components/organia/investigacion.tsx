@@ -11,17 +11,22 @@ import { SECTIONS, type Question } from "@/lib/investigacion-preguntas";
  * Investigación de mercado de organ-IA (/investigacion?t=<token>).
  * Mismo mundo visual que el funnel: tarjeta-invitación, Bodoni italic, navy + índigo.
  * Una pregunta por pantalla; cada idea (demo) se explica encima de su pregunta de valoración.
+ * Primero las preguntas; el contacto (nombre, Instagram, WhatsApp) solo al final y solo si
+ * responden «Sí, avisadme». Sin enlace personal ni contacto, el envío llega anónimo a n8n.
  * Al enviar → /api/investigacion → webhook de n8n → Supabase (research_responses).
  */
 
 const IG_LABEL = "Tu usuario de Instagram";
 const NAME_LABEL = "Nombre del estudio o profesional";
+const WA_LABEL = "Tu WhatsApp";
+const AVISO_LABEL = "¿Quieres que te avisemos cuando esté lista?";
+const AVISO_SI = "Sí, avisadme";
 
 type Answers = Record<string, Record<string, string | string[]>>;
 type Screen =
   | { kind: "intro" }
-  | { kind: "datos"; s: number }
   | { kind: "q"; s: number; q: Question; idea?: number }
+  | { kind: "contacto" }
   | { kind: "done" };
 
 const stepVariants = {
@@ -33,11 +38,9 @@ const stepVariants = {
 function buildScreens(): Screen[] {
   const out: Screen[] = [{ kind: "intro" }];
   SECTIONS.forEach((sec, s) => {
-    if (s === 0) out.push({ kind: "datos", s });
-    sec.questions
-      .filter((q) => !(s === 0 && (q.label === IG_LABEL || q.label === NAME_LABEL)))
-      .forEach((q, i) => out.push({ kind: "q", s, q, idea: sec.intro && i === 0 ? s - 1 : undefined }));
+    sec.questions.forEach((q, i) => out.push({ kind: "q", s, q, idea: sec.intro && i === 0 ? s - 1 : undefined }));
   });
+  out.push({ kind: "contacto" });
   out.push({ kind: "done" });
   return out;
 }
@@ -71,9 +74,9 @@ export function OrganiaInvestigacion() {
   }, [answers, step, token, screens]);
 
   const screen = screens[step];
-  const sectionIdx = "s" in screen ? screen.s : screen.kind === "done" ? SECTIONS.length - 1 : -1;
+  const last = SECTIONS.length - 1;
+  const sectionIdx = "s" in screen ? screen.s : screen.kind === "done" || screen.kind === "contacto" ? last : -1;
   const progress = (step / (screens.length - 1)) * 100;
-  const lastQuestion = step === screens.length - 2;
 
   const get = (s: number, label: string) => answers[SECTIONS[s].key]?.[label];
   const set = (s: number, label: string, v: string | string[]) =>
@@ -81,11 +84,15 @@ export function OrganiaInvestigacion() {
 
   const goNext = () => setStep((x) => Math.min(x + 1, screens.length - 1));
   const goBack = () => setStep((x) => Math.max(x - 1, 0));
+  const goDone = () => setStep(screens.length - 1);
 
-  const datosValid = !isEmpty(get(0, NAME_LABEL)) && (token !== "" || !isEmpty(get(0, IG_LABEL)));
+  // La última pregunta decide: «Sí, avisadme» → pantalla de contacto; si no → se envía ya.
+  const isAviso = screen.kind === "q" && screen.q.label === AVISO_LABEL;
+  const wantsAviso = get(last, AVISO_LABEL) === AVISO_SI;
+  const contactoValid = token !== "" || !isEmpty(get(0, IG_LABEL)) || !isEmpty(get(0, WA_LABEL));
   const canContinue =
     screen.kind === "q" ? !screen.q.required || !isEmpty(get(screen.s, screen.q.label))
-    : screen.kind === "datos" ? datosValid : true;
+    : screen.kind === "contacto" ? contactoValid : true;
 
   async function submit() {
     if (sending) return;
@@ -99,7 +106,7 @@ export function OrganiaInvestigacion() {
       });
       if (!res.ok) throw new Error();
       try { localStorage.removeItem(`organia-inv-${token}`); } catch { /* sin almacenamiento */ }
-      goNext();
+      goDone();
     } catch {
       setError("No hemos podido enviar tus respuestas. Inténtalo de nuevo en unos segundos.");
     } finally {
@@ -107,7 +114,8 @@ export function OrganiaInvestigacion() {
     }
   }
 
-  const advance = () => { if (!canContinue) return; if (lastQuestion) submit(); else goNext(); };
+  const sendsNow = (isAviso && !wantsAviso) || screen.kind === "contacto";
+  const advance = () => { if (!canContinue) return; if (sendsNow) submit(); else goNext(); };
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -173,7 +181,7 @@ export function OrganiaInvestigacion() {
                   </p>
                   <div className="mt-6 flex flex-wrap justify-center gap-2">
                     <DataTag>No es una venta</DataTag>
-                    <DataTag>{`${screens.filter((x) => x.kind === "q").length + 1} preguntas rápidas`}</DataTag>
+                    <DataTag>{`${screens.filter((x) => x.kind === "q").length} preguntas rápidas`}</DataTag>
                     <DataTag>Solo para la investigación</DataTag>
                   </div>
                   <NavyButton className="mt-9" onClick={goNext}>
@@ -182,16 +190,26 @@ export function OrganiaInvestigacion() {
                 </div>
               )}
 
-              {screen.kind === "datos" && (
+              {screen.kind === "contacto" && (
                 <div className="flex w-full flex-col items-center py-6">
-                  <Headline>Primero, ¿quién eres?</Headline>
-                  <div className="mt-9 flex w-full max-w-md flex-col gap-6 text-left">
-                    <DataField label={NAME_LABEL} value={String(get(0, NAME_LABEL) ?? "")} onChange={(v) => set(0, NAME_LABEL, v)} autoFocus />
+                  <Headline>¡Genial! ¿Dónde te avisamos?</Headline>
+                  <p className="mt-4 max-w-[42ch] text-sm text-text-muted">
+                    {token
+                      ? "Ya sabemos quién eres. Si prefieres que te escribamos por WhatsApp, déjanoslo aquí."
+                      : "Déjanos tu Instagram o tu WhatsApp y te escribimos cuando esté lista. Nada más."}
+                  </p>
+                  <div className="mt-8 flex w-full max-w-md flex-col gap-6 text-left">
                     {!token && (
-                      <DataField label={IG_LABEL} value={String(get(0, IG_LABEL) ?? "")} onChange={(v) => set(0, IG_LABEL, v)} placeholder="@tuestudio" />
+                      <DataField label={IG_LABEL} value={String(get(0, IG_LABEL) ?? "")} onChange={(v) => set(0, IG_LABEL, v)} placeholder="@tuestudio" autoFocus />
                     )}
+                    <DataField label={WA_LABEL} value={String(get(0, WA_LABEL) ?? "")} onChange={(v) => set(0, WA_LABEL, v)} placeholder="+34 600 000 000" />
+                    <DataField label={`${NAME_LABEL} (opcional)`} value={String(get(0, NAME_LABEL) ?? "")} onChange={(v) => set(0, NAME_LABEL, v)} />
                   </div>
-                  <NavyButton className="mt-10 mb-10" disabled={!datosValid} onClick={goNext}>Continuar</NavyButton>
+                  {!token && <p className="mt-4 text-xs text-text-dim">Con uno de los dos (Instagram o WhatsApp) es suficiente.</p>}
+                  <NavyButton className="mt-8" disabled={!contactoValid || sending} onClick={advance}>
+                    {sending ? "Enviando…" : "Enviar respuestas"}
+                  </NavyButton>
+                  {error && <p className="mt-4 mb-6 text-sm text-red-600">{error}</p>}
                 </div>
               )}
 
@@ -211,13 +229,16 @@ export function OrganiaInvestigacion() {
                 <QuestionScreen
                   q={screen.q}
                   value={get(screen.s, screen.q.label)}
-                  onChange={(v) => set(screen.s, screen.q.label, v)}
-                  onPick={() => setTimeout(() => (lastQuestion ? undefined : goNext()), 260)}
+                  onChange={(v) => {
+                    set(screen.s, screen.q.label, v);
+                    if (isAviso && v === AVISO_SI) setTimeout(goNext, 260);
+                  }}
+                  onPick={() => setTimeout(() => (isAviso ? undefined : goNext()), 260)}
                   canContinue={canContinue}
-                  last={lastQuestion}
+                  last={isAviso && !wantsAviso}
                   sending={sending}
                   onContinue={advance}
-                  error={lastQuestion ? error : null}
+                  error={isAviso ? error : null}
                 />
               )}
 

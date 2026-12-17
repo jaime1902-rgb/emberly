@@ -4,6 +4,8 @@
 // Versión corta (~3 min). Claves que el workflow lee por nombre y no deben cambiar:
 // «Tu usuario de Instagram», «Nombre del estudio o profesional», «¿Cuánto te ayudaría esta idea?»
 // en cada «Idea N · …» y «¿Usarías una herramienta que resolviera tus principales problemas?».
+// Nombre, Instagram y WhatsApp no son preguntas: se piden al final, en la pantalla de contacto,
+// solo a quien responde «Sí, avisadme», y se guardan dentro de «Tu estudio».
 
 export type Question = { label: string; type: "text" | "textarea" | "single" | "multi"; options?: string[]; required: boolean; placeholder?: string };
 export type Section = { key: string; title: string; intro: string | null; questions: Question[] };
@@ -16,8 +18,6 @@ export const SECTIONS: Section[] = [
     title: "Investigación Organ-IA · Diseño de interiores",
     intro: null,
     questions: [
-      { label: "Tu usuario de Instagram", type: "text", required: true, placeholder: "@tuestudio" },
-      { label: "Nombre del estudio o profesional", type: "text", required: true },
       {
         label: "¿Cómo trabajas?",
         type: "single",
@@ -112,10 +112,10 @@ export const SECTIONS: Section[] = [
         required: false,
       },
       {
-        label: "¿Te gustaría probarla antes que nadie cuando esté lista?",
+        label: "¿Quieres que te avisemos cuando esté lista?",
         type: "single",
         options: ["Sí, avisadme", "No, gracias"],
-        required: false,
+        required: true,
       },
     ],
   },

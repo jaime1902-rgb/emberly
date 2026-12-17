@@ -18,8 +18,8 @@ export async function POST(request: Request) {
     return Response.json({ error: "Respuestas no válidas" }, { status: 400 });
   }
   const t = typeof body.t === "string" && /^[0-9a-f-]{36}$/i.test(body.t) ? body.t : "";
+  // Sin enlace ni usuario también vale: n8n lo guarda como participante anónimo.
   const username = typeof body.username === "string" ? body.username.trim().slice(0, 100) : "";
-  if (!t && !username) return Response.json({ error: "Falta tu usuario de Instagram" }, { status: 400 });
 
   try {
     const res = await fetch(N8N_WEBHOOK, {
